@@ -116,7 +116,7 @@ function AccommodationModal({ mode, accommodation, onSave, onClose }: {
           </div>
           <div>
             <label className="block mb-1.5" style={{ fontSize: "0.78rem", color: "#7a7060", fontWeight: 500 }}>Diária (R$)</label>
-            <input type="number" value={form.price} onChange={e => setForm(f => ({ ...f, price: +e.target.value }))} className="w-full px-3 py-2.5 rounded-xl outline-none" style={{ background: "#f0ead8", border: "1px solid rgba(44,35,18,0.12)", fontSize: "0.875rem" }} />
+            <input type="number" value={form.price} disabled={accommodation?.id === "KAN01"} onChange={e => setForm(f => ({ ...f, price: +e.target.value }))} className="w-full px-3 py-2.5 rounded-xl outline-none" style={{ background: "#f0ead8", border: "1px solid rgba(44,35,18,0.12)", fontSize: "0.875rem" }} />
           </div>
           <div style={{ gridColumn: "1/-1" }}>
             <label className="block mb-1.5" style={{ fontSize: "0.78rem", color: "#7a7060", fontWeight: 500 }}>URL da Foto</label>

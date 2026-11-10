@@ -1,4 +1,4 @@
-import { Download, TrendingUp, Clock, FileText, BedDouble, ConciergeBell, Tag } from "lucide-react";
+import { Download, TrendingUp, Clock, FileText, BedDouble, ConciergeBell } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadarChart, Radar, PolarGrid, PolarAngleAxis, PieChart, Pie, Cell } from "recharts";
 import type { Store } from "../../store/useStore";
 
@@ -191,12 +191,11 @@ export function ReportsPage({ store }: { store: Store }) {
       {/* Export section */}
       <div>
         <div style={{ fontSize: "0.72rem", color: "#7a7060", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 12 }}>Exportar Relatórios</div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <ExportCard icon={FileText} title="Relatório Financeiro" desc="Receitas, despesas e saldo do período" />
           <ExportCard icon={BedDouble} title="Relatório de Reservas" desc="Histórico completo de hospedagens" />
           <ExportCard icon={ConciergeBell} title="Relatório de Serviços" desc="Serviços prestados e receita" />
           <ExportCard icon={BedDouble} title="Relatório de Ocupação" desc="Taxa de ocupação por acomodação" />
-          <ExportCard icon={Tag} title="Relatório de Pacotes" desc="Pacotes vendidos e serviços opcionais" />
           <ExportCard icon={FileText} title="Relatório Completo" desc="Visão geral do sistema completo" />
         </div>
       </div>

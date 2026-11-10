@@ -1,8 +1,8 @@
-import { TrendingUp, TrendingDown, BedDouble, DollarSign, ArrowDownRight, CalendarDays, ConciergeBell, Tag, ArrowRight } from "lucide-react";
+import { TrendingUp, TrendingDown, BedDouble, DollarSign, ArrowDownRight, CalendarDays, ConciergeBell, ArrowRight } from "lucide-react";
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import type { Store } from "../../store/useStore";
 
-type Page = "dashboard" | "reservations" | "accommodations" | "services" | "finances" | "packages" | "reports" | "settings";
+type Page = "dashboard" | "reservations" | "accommodations" | "services" | "finances" | "reports" | "settings";
 
 const monthlyData = [
   { mes: "Jan", receita: 18400, despesa: 7200 },
@@ -71,7 +71,7 @@ function formatTime(iso: string) {
 interface DashboardPageProps { store: Store; onNavigate: (page: Page) => void; }
 
 export function DashboardPage({ store, onNavigate }: DashboardPageProps) {
-  const { reservations, transactions, services, packages, history, accommodations } = store;
+  const { reservations, transactions, services, history, accommodations } = store;
 
   const totalReceita = transactions.filter(t => t.type === "receita").reduce((s, t) => s + t.value, 0);
   const totalDespesa = transactions.filter(t => t.type === "despesa").reduce((s, t) => s + t.value, 0);
@@ -80,7 +80,6 @@ export function DashboardPage({ store, onNavigate }: DashboardPageProps) {
   const pending = reservations.filter(r => r.status === "pendente").length;
   const availableAcc = accommodations.filter(a => a.status === "disponível").length;
   const activeServices = services.filter(s => s.available).length;
-  const activePromos = packages.filter(p => p.active).length;
 
   const dynamicMonthly = monthlyData.map(m => m.mes === "Jun" ? { ...m, receita: totalReceita, despesa: totalDespesa } : m);
 
@@ -103,7 +102,6 @@ export function DashboardPage({ store, onNavigate }: DashboardPageProps) {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
         <KpiCard icon={CalendarDays} label="Reservas Pendentes" value={String(pending)} sub="aguardam confirmação" color="#c4882a" />
         <KpiCard icon={ConciergeBell} label="Serviços Ativos" value={String(activeServices)} sub={`${services.length} total`} color="#4a7c2f" />
-        <KpiCard icon={Tag} label="Pacotes Ativos" value={String(activePromos)} sub={`${packages.length} total`} color="#2d5016" />
       </div>
 
       {/* Charts row — 1 col mobile, 3 cols desktop (2+1) */}

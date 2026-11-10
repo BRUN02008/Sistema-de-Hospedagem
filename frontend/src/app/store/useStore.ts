@@ -20,16 +20,6 @@ export interface Accommodation {
   status: AccommodationStatus;
 }
 
-export interface Package {
-  id: string;
-  name: string;
-  description: string;
-  includes: string[];
-  value: number;
-  active: boolean;
-  createdAt: string;
-}
-
 export interface ReservationOptional {
   id: string;
   name: string;
@@ -63,6 +53,7 @@ export interface Reservation {
   paymentMethod: PaymentMethod;
   paymentMethod2?: string;
   paidPercent?: number;
+  paymentPlan?: "50_50";
   createdAt: string;
   notes: string;
 }
@@ -135,27 +126,6 @@ export const REVENUE_CATEGORIES = [
 
 // ─── Default seed data ────────────────────────────────────────────────────────
 
-const DEFAULT_PACKAGES: Package[] = [
-  {
-    id: "PKG-001",
-    name: "Pacote 1",
-    description: "Hospedagem + Café da Manhã",
-    includes: ["Hospedagem na acomodação escolhida", "Café da manhã completo incluso"],
-    value: 500,
-    active: true,
-    createdAt: "2026-01-01T00:00:00Z",
-  },
-  {
-    id: "PKG-002",
-    name: "Pacote 2",
-    description: "Hospedagem + Café da Manhã + Jantar",
-    includes: ["Hospedagem na acomodação escolhida", "Café da manhã completo incluso", "Jantar especial regional incluso"],
-    value: 500,
-    active: true,
-    createdAt: "2026-01-01T00:00:00Z",
-  },
-];
-
 const DEFAULT_ACCOMMODATIONS: Accommodation[] = [
   {
     id: "FLU01", name: "Flutuante Tribo", type: "Flutuante", capacity: 2, price: 600,
@@ -172,28 +142,28 @@ const DEFAULT_ACCOMMODATIONS: Accommodation[] = [
     status: "disponível",
   },
   {
-    id: "CAI01", name: "Chalé Caiapó", type: "Chalé", capacity: 4, price: 520,
+    id: "CAI01", name: "Chalé Caiapó", type: "Chalé", capacity: 4, price: 0,
     amenities: ["wifi", "café", "lareira"],
     image: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=700&h=480&fit=crop&auto=format",
     description: "Chalé tradicional com lareira, deck espaçoso e decoração inspirada na cultura Caiapó do Pará.",
     status: "ocupado",
   },
   {
-    id: "KAM01", name: "Chalé Kamaiurá", type: "Chalé", capacity: 3, price: 490,
+    id: "KAM01", name: "Chalé Kamaiurá", type: "Chalé", capacity: 3, price: 0,
     amenities: ["wifi", "café"],
     image: "https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=700&h=480&fit=crop&auto=format",
     description: "Aconchegante chalé para até 3 pessoas com arquitetura inspirada na aldeia Kamaiurá do Alto Xingu.",
     status: "disponível",
   },
   {
-    id: "GUA01", name: "Suite Guarani", type: "Suíte", capacity: 2, price: 720,
+    id: "GUA01", name: "Suite Guarani", type: "Suíte", capacity: 2, price: 0,
     amenities: ["wifi", "café", "ar-cond", "banheira"],
     image: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=700&h=480&fit=crop&auto=format",
     description: "Suíte de luxo com banheira de imersão, vista panorâmica e serviço de quarto exclusivo.",
     status: "disponível",
   },
   {
-    id: "TIC01", name: "Suite Ticuna", type: "Suíte", capacity: 2, price: 760,
+    id: "TIC01", name: "Suite Ticuna", type: "Suíte", capacity: 2, price: 0,
     amenities: ["wifi", "café", "ar-cond", "hidro", "frigobar"],
     image: "https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=700&h=480&fit=crop&auto=format",
     description: "Nossa acomodação mais exclusiva com hidromassagem, frigobar premium e terraço privativo com vista para o rio.",
@@ -211,12 +181,12 @@ const DEFAULT_EMPLOYEES: Employee[] = [
 ];
 
 const DEFAULT_SERVICES: Service[] = [
-  { id: "SRV-001", name: "Passeios", value: 40, available: true, description: "Passeios pelos arredores da pousada — trilhas, canoa e observação da fauna amazônica. Valor por casal.", category: "Passeios", hasQuantity: false, quantityLabel: "casal" },
+  { id: "SRV-001", name: "Passeios", value: 60, available: true, description: "Passeios pelos arredores da pousada.", category: "Passeios", hasQuantity: true, quantityLabel: "passeio" },
   { id: "SRV-002", name: "Decoração Romântica", value: 150, available: true, description: "Decoração especial do quarto com pétalas de flores, velas e arranjos florais regionais.", category: "Decoração", hasQuantity: false, quantityLabel: "serviço" },
-  { id: "SRV-003", name: "Massagem Terapêutica", value: 120, available: true, description: "Sessão de massagem relaxante com óleos essenciais amazônicos. Cobrado por pessoa.", category: "Bem-estar", hasQuantity: true, quantityLabel: "pessoa" },
+  { id: "SRV-003", name: "Massagem Terapêutica Relaxante", value: 200, available: true, description: "Sessão de massagem relaxante.", category: "Bem-estar", hasQuantity: true, quantityLabel: "sessão" },
   { id: "SRV-004", name: "Escalda Pés", value: 30, available: true, description: "Escalda pés com ervas medicinais e aromaterapia da flora amazônica.", category: "Bem-estar", hasQuantity: false, quantityLabel: "serviço" },
-  { id: "SRV-005", name: "Café da Manhã", value: 45, available: true, description: "Café da manhã completo com produtos regionais amazônicos, frutas frescas e pães artesanais.", category: "Alimentação", hasQuantity: true, quantityLabel: "pessoa" },
-  { id: "SRV-006", name: "Jantar", value: 80, available: true, description: "Jantar especial com culinária regional amazônica, incluindo pratos típicos e sobremesas da floresta.", category: "Alimentação", hasQuantity: true, quantityLabel: "pessoa" },
+  { id: "SRV-005", name: "Café da manhã", value: 100, available: true, description: "Café da manhã regional.", category: "Alimentação", hasQuantity: true, quantityLabel: "unidade" },
+  { id: "SRV-006", name: "Jantar", value: 100, available: true, description: "Jantar regional.", category: "Alimentação", hasQuantity: true, quantityLabel: "unidade" },
 ];
 
 const DEFAULT_PROMOTIONS: Promotion[] = [
@@ -277,14 +247,15 @@ export function isAccommodationAvailable(
   accommodationId: string, checkin: string, checkout: string,
   reservations: Reservation[], excludeId?: string
 ): boolean {
-  const ci = new Date(checkin).getTime();
-  const co = new Date(checkout).getTime();
+  const timestamp = (value: string, fallbackTime: string) => new Date(value.length === 10 ? `${value}T${fallbackTime}:00` : value).getTime();
+  const ci = timestamp(checkin, "00:00");
+  const co = timestamp(checkout, "00:00");
   return !reservations.some(r => {
     if (r.accommodationId !== accommodationId) return false;
     if (r.id === excludeId) return false;
     if (r.status === "cancelado" || r.status === "concluído") return false;
-    const rci = new Date(r.checkin).getTime();
-    const rco = new Date(r.checkout).getTime();
+    const rci = timestamp(r.checkin, r.checkinTime || "00:00");
+    const rco = timestamp(r.checkout, r.checkoutTime || "00:00");
     return ci < rco && co > rci;
   });
 }
@@ -330,13 +301,32 @@ function loadOrSeed<T>(key: string, defaults: T): T {
 }
 
 export function useStore() {
-  const [accommodations, setAccommodationsRaw] = useState<Accommodation[]>(() => loadOrSeed("tribo_v4_accommodations", DEFAULT_ACCOMMODATIONS));
+  const [accommodations, setAccommodationsRaw] = useState<Accommodation[]>(() => {
+    const stored = loadOrSeed("tribo_v4_accommodations", DEFAULT_ACCOMMODATIONS);
+    const seedRates: Record<string, number> = { CAI01: 520, KAM01: 490, GUA01: 720, TIC01: 760 };
+    const migrated = stored.map(item => seedRates[item.id] === item.price ? { ...item, price: 0 } : item);
+    if (migrated.some((item, index) => item.price !== stored[index].price)) save("tribo_v4_accommodations", migrated);
+    return migrated;
+  });
   const [reservations, setReservationsRaw] = useState<Reservation[]>(() => loadOrSeed("tribo_v5_reservations", DEFAULT_RESERVATIONS));
   const [transactions, setTransactionsRaw] = useState<Transaction[]>(() => loadOrSeed("tribo_v2_transactions", DEFAULT_TRANSACTIONS));
   const [employees, setEmployeesRaw] = useState<Employee[]>(() => loadOrSeed("tribo_v2_employees", DEFAULT_EMPLOYEES));
-  const [services, setServicesRaw] = useState<Service[]>(() => loadOrSeed("tribo_v4_services", DEFAULT_SERVICES));
+  const [services, setServicesRaw] = useState<Service[]>(() => {
+    const stored = loadOrSeed("tribo_v4_services", DEFAULT_SERVICES);
+    const seedUpdates: Record<string, { oldValue: number; value: number; name?: string; quantityLabel?: string }> = {
+      "SRV-001": { oldValue: 40, value: 60, quantityLabel: "passeio" },
+      "SRV-003": { oldValue: 120, value: 200, name: "Massagem Terapêutica Relaxante", quantityLabel: "sessão" },
+      "SRV-005": { oldValue: 45, value: 100, quantityLabel: "unidade" },
+      "SRV-006": { oldValue: 80, value: 100, quantityLabel: "unidade" },
+    };
+    const migrated = stored.map(item => {
+      const update = seedUpdates[item.id];
+      return update && item.value === update.oldValue ? { ...item, value: update.value, name: update.name || item.name, quantityLabel: update.quantityLabel || item.quantityLabel } : item;
+    });
+    if (migrated.some((item, index) => item.value !== stored[index].value || item.name !== stored[index].name)) save("tribo_v4_services", migrated);
+    return migrated;
+  });
   const [promotions, setPromotionsRaw] = useState<Promotion[]>(() => loadOrSeed("tribo_v2_promotions", DEFAULT_PROMOTIONS));
-  const [packages, setPackagesRaw] = useState<Package[]>(() => loadOrSeed("tribo_v2_packages", DEFAULT_PACKAGES));
   const [history, setHistoryRaw] = useState<HistoryEntry[]>(() => loadOrSeed("tribo_v2_history", DEFAULT_HISTORY));
 
   const addHistory = useCallback((entry: Omit<HistoryEntry, "id" | "timestamp">) => {
@@ -483,24 +473,7 @@ export function useStore() {
     addHistory({ action: "Serviço excluído", description: name, type: "service", entityId: id });
   }, [addHistory]);
 
-  // ─── Packages ───────────────────────────────────────────────────────────────
-  const addPackage = useCallback((data: Omit<Package, "id" | "createdAt">) => {
-    const p: Package = { ...data, id: generateId("PKG"), createdAt: new Date().toISOString() };
-    setPackagesRaw(prev => { const u = [...prev, p]; save("tribo_v2_packages", u); return u; });
-    addHistory({ action: "Pacote criado", description: data.name, type: "system", entityId: p.id });
-  }, [addHistory]);
-
-  const updatePackage = useCallback((id: string, changes: Partial<Package>) => {
-    setPackagesRaw(prev => { const u = prev.map(p => p.id === id ? { ...p, ...changes } : p); save("tribo_v2_packages", u); return u; });
-  }, []);
-
-  const deletePackage = useCallback((id: string, name: string) => {
-    setPackagesRaw(prev => { const u = prev.filter(p => p.id !== id); save("tribo_v2_packages", u); return u; });
-    addHistory({ action: "Pacote excluído", description: name, type: "system", entityId: id });
-  }, [addHistory]);
-
-  // ─── Promotions (mantido para compatibilidade) ────────────────────────────
-  const addPromotion = useCallback((data: Omit<Promotion, "id" | "createdAt">) => {
+const addPromotion = useCallback((data: Omit<Promotion, "id" | "createdAt">) => {
     const p: Promotion = { ...data, id: generateId("P"), createdAt: new Date().toISOString() };
     setPromotionsRaw(prev => { const u = [...prev, p]; save("tribo_v2_promotions", u); return u; });
   }, []);
@@ -526,12 +499,11 @@ export function useStore() {
   }, []);
 
   return {
-    accommodations, reservations, transactions, employees, services, promotions, packages, history,
+    accommodations, reservations, transactions, employees, services, promotions, history,
     addReservation, updateReservation, deleteReservation, cancelReservation, checkinReservation, checkoutReservation,
     addAccommodation, updateAccommodation, deleteAccommodation,
     addEmployee, updateEmployee, deleteEmployee,
     addService, updateService, deleteService,
-    addPackage, updatePackage, deletePackage,
     addPromotion, updatePromotion, deletePromotion,
     addTransaction, deleteTransaction,
     addHistory,

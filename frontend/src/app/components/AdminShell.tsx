@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   LayoutDashboard, CalendarDays, BedDouble, ConciergeBell,
-  DollarSign, Tag, BarChart3, Settings, LogOut,
+  DollarSign, BarChart3, Settings, LogOut,
   Search, ChevronRight, ChevronDown, X, Menu
 } from "lucide-react";
 import triboLogo from "../../imports/simbolo_do_tribo.jpeg";
@@ -11,10 +11,9 @@ import { ReservationsPage } from "./pages/ReservationsPage";
 import { AccommodationsPage } from "./pages/AccommodationsPage";
 import { ServicesPage } from "./pages/ServicesPage";
 import { FinancesPage } from "./pages/FinancesPage";
-import { PackagesPage } from "./pages/PackagesPage";
 import { ReportsPage } from "./pages/ReportsPage";
 
-type Page = "dashboard" | "reservations" | "accommodations" | "services" | "finances" | "packages" | "reports" | "settings";
+type Page = "dashboard" | "reservations" | "accommodations" | "services" | "finances" | "reports" | "settings";
 
 interface AdminShellProps {
   store: Store;
@@ -27,7 +26,6 @@ const navItems = [
   { id: "accommodations" as Page, label: "Acomodações", icon: BedDouble },
   { id: "services" as Page, label: "Serviços", icon: ConciergeBell },
   { id: "finances" as Page, label: "Financeiro", icon: DollarSign },
-  { id: "packages" as Page, label: "Pacotes", icon: Tag },
   { id: "reports" as Page, label: "Relatórios", icon: BarChart3 },
 ];
 
@@ -43,7 +41,6 @@ const pageLabels: Record<Page, string> = {
   accommodations: "Acomodações",
   services: "Serviços",
   finances: "Controle Financeiro",
-  packages: "Pacotes",
   reports: "Relatórios",
   settings: "Configurações",
 };
@@ -51,12 +48,11 @@ const pageLabels: Record<Page, string> = {
 // ─── Shared nav content ───────────────────────────────────────────────────────
 
 function NavContent({
-  page, onNavigate, pendingCount, activePackages, onLogout, onClose,
+  page, onNavigate, pendingCount, onLogout, onClose,
 }: {
   page: Page;
   onNavigate: (p: Page) => void;
   pendingCount: number;
-  activePackages: number;
   onLogout: () => void;
   onClose?: () => void;
 }) {
@@ -75,10 +71,7 @@ function NavContent({
             </div>
             {group.items.map(({ id, label, icon: Icon }) => {
               const active = page === id;
-              const badge =
-                id === "reservations" && pendingCount > 0 ? pendingCount
-                : id === "packages" && activePackages > 0 ? activePackages
-                : 0;
+              const badge = id === "reservations" && pendingCount > 0 ? pendingCount : 0;
               return (
                 <button
                   key={id}
@@ -128,9 +121,8 @@ export function AdminShell({ store, onLogout }: AdminShellProps) {
   const [showProfile, setShowProfile] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const { reservations, packages } = store;
+  const { reservations } = store;
   const pendingCount = reservations.filter(r => r.status === "pendente").length;
-  const activePackages = packages.filter(p => p.active).length;
 
   function navigateTo(p: Page) {
     setPage(p);
@@ -144,7 +136,6 @@ export function AdminShell({ store, onLogout }: AdminShellProps) {
       case "accommodations": return <AccommodationsPage store={store} />;
       case "services": return <ServicesPage store={store} />;
       case "finances": return <FinancesPage store={store} />;
-      case "packages": return <PackagesPage store={store} />;
       case "reports": return <ReportsPage store={store} />;
       case "settings": return (
         <div className="flex items-center justify-center h-72 flex-col gap-3">
@@ -175,7 +166,6 @@ export function AdminShell({ store, onLogout }: AdminShellProps) {
           page={page}
           onNavigate={navigateTo}
           pendingCount={pendingCount}
-          activePackages={activePackages}
           onLogout={onLogout}
         />
       </aside>
@@ -229,7 +219,6 @@ export function AdminShell({ store, onLogout }: AdminShellProps) {
           page={page}
           onNavigate={navigateTo}
           pendingCount={pendingCount}
-          activePackages={activePackages}
           onLogout={onLogout}
           onClose={() => setMobileOpen(false)}
         />
