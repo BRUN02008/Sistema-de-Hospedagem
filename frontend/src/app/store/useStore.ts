@@ -142,28 +142,28 @@ const DEFAULT_ACCOMMODATIONS: Accommodation[] = [
     status: "disponível",
   },
   {
-    id: "CAI01", name: "Chalé Caiapó", type: "Chalé", capacity: 4, price: 0,
+    id: "CAI01", name: "Chalé Caiapó", type: "Chalé", capacity: 4, price: 400,
     amenities: ["wifi", "café", "lareira"],
     image: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=700&h=480&fit=crop&auto=format",
     description: "Chalé tradicional com lareira, deck espaçoso e decoração inspirada na cultura Caiapó do Pará.",
     status: "ocupado",
   },
   {
-    id: "KAM01", name: "Chalé Kamaiurá", type: "Chalé", capacity: 3, price: 0,
+    id: "KAM01", name: "Chalé Kamaiurá", type: "Chalé", capacity: 3, price: 400,
     amenities: ["wifi", "café"],
     image: "https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=700&h=480&fit=crop&auto=format",
     description: "Aconchegante chalé para até 3 pessoas com arquitetura inspirada na aldeia Kamaiurá do Alto Xingu.",
     status: "disponível",
   },
   {
-    id: "GUA01", name: "Suite Guarani", type: "Suíte", capacity: 2, price: 0,
+    id: "GUA01", name: "Suite Guarani", type: "Suíte", capacity: 2, price: 400,
     amenities: ["wifi", "café", "ar-cond", "banheira"],
     image: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=700&h=480&fit=crop&auto=format",
     description: "Suíte de luxo com banheira de imersão, vista panorâmica e serviço de quarto exclusivo.",
     status: "disponível",
   },
   {
-    id: "TIC01", name: "Suite Ticuna", type: "Suíte", capacity: 2, price: 0,
+    id: "TIC01", name: "Suite Ticuna", type: "Suíte", capacity: 2, price: 400,
     amenities: ["wifi", "café", "ar-cond", "hidro", "frigobar"],
     image: "https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=700&h=480&fit=crop&auto=format",
     description: "Nossa acomodação mais exclusiva com hidromassagem, frigobar premium e terraço privativo com vista para o rio.",
@@ -184,7 +184,7 @@ const DEFAULT_SERVICES: Service[] = [
   { id: "SRV-001", name: "Passeios", value: 60, available: true, description: "Passeios pelos arredores da pousada.", category: "Passeios", hasQuantity: true, quantityLabel: "passeio" },
   { id: "SRV-002", name: "Decoração Romântica", value: 150, available: true, description: "Decoração especial do quarto com pétalas de flores, velas e arranjos florais regionais.", category: "Decoração", hasQuantity: false, quantityLabel: "serviço" },
   { id: "SRV-003", name: "Massagem Terapêutica Relaxante", value: 200, available: true, description: "Sessão de massagem relaxante.", category: "Bem-estar", hasQuantity: true, quantityLabel: "sessão" },
-  { id: "SRV-004", name: "Escalda Pés", value: 30, available: true, description: "Escalda pés com ervas medicinais e aromaterapia da flora amazônica.", category: "Bem-estar", hasQuantity: false, quantityLabel: "serviço" },
+  { id: "SRV-004", name: "Escalda Pés", value: 30, available: false, description: "Escalda pés com ervas medicinais e aromaterapia da flora amazônica.", category: "Bem-estar", hasQuantity: false, quantityLabel: "serviço" },
   { id: "SRV-005", name: "Café da manhã", value: 100, available: true, description: "Café da manhã regional.", category: "Alimentação", hasQuantity: true, quantityLabel: "unidade" },
   { id: "SRV-006", name: "Jantar", value: 100, available: true, description: "Jantar regional.", category: "Alimentação", hasQuantity: true, quantityLabel: "unidade" },
 ];
@@ -247,16 +247,14 @@ export function isAccommodationAvailable(
   accommodationId: string, checkin: string, checkout: string,
   reservations: Reservation[], excludeId?: string
 ): boolean {
-  const timestamp = (value: string, fallbackTime: string) => new Date(value.length === 10 ? `${value}T${fallbackTime}:00` : value).getTime();
-  const ci = timestamp(checkin, "00:00");
-  const co = timestamp(checkout, "00:00");
+  const ci = checkin.slice(0, 10);
+  const co = checkout.slice(0, 10);
   return !reservations.some(r => {
     if (r.accommodationId !== accommodationId) return false;
     if (r.id === excludeId) return false;
-    if (r.status === "cancelado" || r.status === "concluído") return false;
-    const rci = timestamp(r.checkin, r.checkinTime || "00:00");
-    const rco = timestamp(r.checkout, r.checkoutTime || "00:00");
-    return ci < rco && co > rci;
+    if (r.status === "cancelado") return false;
+    // O dia do checkout também fica bloqueado para limpeza; libera no dia seguinte.
+    return ci <= r.checkout && co >= r.checkin;
   });
 }
 
@@ -269,10 +267,11 @@ function syncAccStatus(accId: string, allReservations: Reservation[]): Accommoda
     if (r.status !== "hospedado") return false;
     if (today > r.checkin && today < r.checkout) return true;
     if (today === r.checkin) return currentTime >= (r.checkinTime || "00:00");
-    if (today === r.checkout) return currentTime < (r.checkoutTime || "23:59");
+    if (today === r.checkout) return true;
     return false;
   });
-  if (isOccupied) return "ocupado";
+  const isCleaningDay = allReservations.some(r => r.accommodationId === accId && r.status !== "cancelado" && today === r.checkout);
+  if (isOccupied || isCleaningDay) return "ocupado";
   if (active.length > 0) return "reservado";
   return "disponível";
 }
@@ -280,11 +279,11 @@ function syncAccStatus(accId: string, allReservations: Reservation[]): Accommoda
 export function getBlockedDates(accommodationId: string, reservations: Reservation[]): string[] {
   const blocked: string[] = [];
   reservations.forEach(r => {
-    if (r.accommodationId !== accommodationId || r.status === "cancelado" || r.status === "concluído") return;
+    if (r.accommodationId !== accommodationId || r.status === "cancelado") return;
     const ci = new Date(r.checkin);
     const co = new Date(r.checkout);
     const cur = new Date(ci);
-    while (cur < co) {
+    while (cur <= co) {
       blocked.push(cur.toISOString().slice(0, 10));
       cur.setDate(cur.getDate() + 1);
     }
@@ -303,8 +302,9 @@ function loadOrSeed<T>(key: string, defaults: T): T {
 export function useStore() {
   const [accommodations, setAccommodationsRaw] = useState<Accommodation[]>(() => {
     const stored = loadOrSeed("tribo_v4_accommodations", DEFAULT_ACCOMMODATIONS);
-    const seedRates: Record<string, number> = { CAI01: 520, KAM01: 490, GUA01: 720, TIC01: 760 };
-    const migrated = stored.map(item => seedRates[item.id] === item.price ? { ...item, price: 0 } : item);
+    const configuredRates: Record<string, number> = { CAI01: 400, KAM01: 400, GUA01: 400, TIC01: 400, KAN01: 1300 };
+    const previousSeedRates: Record<string, number[]> = { CAI01: [0, 520], KAM01: [0, 490], GUA01: [0, 720], TIC01: [0, 760], KAN01: [0] };
+    const migrated = stored.map(item => previousSeedRates[item.id]?.includes(item.price) ? { ...item, price: configuredRates[item.id] } : item);
     if (migrated.some((item, index) => item.price !== stored[index].price)) save("tribo_v4_accommodations", migrated);
     return migrated;
   });
@@ -321,9 +321,10 @@ export function useStore() {
     };
     const migrated = stored.map(item => {
       const update = seedUpdates[item.id];
-      return update && item.value === update.oldValue ? { ...item, value: update.value, name: update.name || item.name, quantityLabel: update.quantityLabel || item.quantityLabel } : item;
+      const updated = update && item.value === update.oldValue ? { ...item, value: update.value, name: update.name || item.name, quantityLabel: update.quantityLabel || item.quantityLabel } : item;
+      return item.id === "SRV-004" ? { ...updated, available: false } : updated;
     });
-    if (migrated.some((item, index) => item.value !== stored[index].value || item.name !== stored[index].name)) save("tribo_v4_services", migrated);
+    if (migrated.some((item, index) => item.value !== stored[index].value || item.name !== stored[index].name || item.available !== stored[index].available)) save("tribo_v4_services", migrated);
     return migrated;
   });
   const [promotions, setPromotionsRaw] = useState<Promotion[]>(() => loadOrSeed("tribo_v2_promotions", DEFAULT_PROMOTIONS));
@@ -343,7 +344,7 @@ export function useStore() {
       save("tribo_v4_accommodations", updated);
       return updated;
     });
-    addHistory({ action: "Reserva criada", description: `${data.guest} — ${data.accommodationName} | ${data.packageName}`, type: "reservation", entityId: r.id });
+    addHistory({ action: "Reserva criada", description: `${data.guest} — ${data.accommodationName}`, type: "reservation", entityId: r.id });
     return r;
   }, [addHistory]);
 

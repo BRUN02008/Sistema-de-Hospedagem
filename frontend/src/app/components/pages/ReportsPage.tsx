@@ -80,8 +80,18 @@ export function ReportsPage({ store }: { store: Store }) {
     <div className="flex flex-col gap-5">
       <div>
         <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.5rem", color: "#1a2e14", fontWeight: 600 }}>Relatórios</h1>
-        <p style={{ fontSize: "0.82rem", color: "#7a7060" }}>Desempenho geral · 2026</p>
+        <p style={{ fontSize: "0.82rem", color: "#7a7060" }}>Resumo financeiro e operacional das reservas</p>
       </div>
+
+      <section className="rounded-2xl p-4 md:p-5" style={{ background: "#fdfaf5", border: "1px solid rgba(44,35,18,0.08)" }}>
+        <h2 style={{ fontFamily: "'Playfair Display', serif", color: "#1a2e14", fontWeight: 600 }}>Tabela de diárias e opcionais</h2>
+        <p className="mt-1 mb-4" style={{ fontSize: "0.78rem", color: "#7a7060" }}>O valor da hospedagem é por acomodação e por diária. Os preços podem ser alterados em Acomodações e Serviços.</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><h3 className="mb-2 font-semibold">Acomodações · por diária</h3>{accommodations.filter(a => ["CAI01", "KAM01", "GUA01", "TIC01", "KAN01"].includes(a.id)).map(a => <div key={a.id} className="flex justify-between py-1.5 border-b" style={{ borderColor: "rgba(44,35,18,0.08)", fontSize: "0.85rem" }}><span>{a.name}</span><strong>R$ {a.price.toLocaleString("pt-BR")}</strong></div>)}</div>
+          <div><h3 className="mb-2 font-semibold">Serviços opcionais · casal</h3>{services.filter(s => ["SRV-005", "SRV-006", "SRV-002", "SRV-003", "SRV-001"].includes(s.id)).map(s => <div key={s.id} className="flex justify-between py-1.5 border-b" style={{ borderColor: "rgba(44,35,18,0.08)", fontSize: "0.85rem" }}><span>{s.name}</span><strong>R$ {s.value.toLocaleString("pt-BR")}</strong></div>)}</div>
+        </div>
+        <p className="mt-4" style={{ fontSize: "0.78rem", color: "#7a7060" }}>Nos gráficos e totais, receitas e despesas vêm dos lançamentos no Financeiro. A confirmação da reserva registra a entrada de 50%; o check-in registra o saldo automaticamente.</p>
+      </section>
 
       {/* KPI grid */}
       <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>

@@ -3,6 +3,7 @@ import { Plus, Edit2, Trash2, X, Users, Wifi, Wind, Coffee, Waves, Star, Check, 
 import type { Store, Accommodation, AccommodationStatus } from "../../store/useStore";
 import { isAccommodationAvailable } from "../../store/useStore";
 import { getSuiteImage } from "../../utils/suiteImages";
+import { EXTERIOR_IMAGES, getAccommodationGallery } from "../../utils/accommodationImages";
 
 const STATUS_CFG: Record<AccommodationStatus, { label: string; bg: string; text: string }> = {
   "disponível": { label: "Livre", bg: "#2d501615", text: "#2d5016" },
@@ -26,6 +27,16 @@ type ModalMode = "add" | "edit" | "view";
 
 const emptyForm = { name: "", type: "Cabana" as Accommodation["type"], capacity: 2, price: 0, amenities: [] as string[], image: "", description: "", status: "disponível" as AccommodationStatus };
 
+function AccommodationGallery({ id, name, fallback }: { id: string; name: string; fallback: string }) {
+  const images = getAccommodationGallery(id);
+  const [selected, setSelected] = useState(0);
+  const activeImage = images[selected] || getSuiteImage(id, fallback);
+  return <div>
+    <div className="h-48 overflow-hidden bg-[#ede8df]"><img src={activeImage} alt={`${name} — foto ${selected + 1}`} className="w-full h-full object-cover" /></div>
+    {images.length > 1 && <div className="flex gap-2 overflow-x-auto p-3">{images.map((image, index) => <button key={image} type="button" onClick={() => setSelected(index)} aria-label={`Ver foto ${index + 1} de ${name}`} className="h-14 w-20 flex-shrink-0 overflow-hidden rounded-lg" style={{ border: selected === index ? "2px solid #2d5016" : "2px solid transparent" }}><img src={image} alt="" className="w-full h-full object-cover" /></button>)}</div>}
+  </div>;
+}
+
 function AccommodationModal({ mode, accommodation, onSave, onClose }: {
   mode: ModalMode; accommodation?: Accommodation; onSave: (data: Omit<Accommodation, "id">) => void; onClose: () => void;
 }) {
@@ -36,8 +47,8 @@ function AccommodationModal({ mode, accommodation, onSave, onClose }: {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: "rgba(10,18,7,0.6)", backdropFilter: "blur(6px)" }}>
         <div className="rounded-2xl w-full max-w-lg overflow-hidden" style={{ background: "#fdfaf5" }}>
-          <div className="h-48 overflow-hidden relative">
-            <img src={getSuiteImage(accommodation.id, accommodation.image)} alt={accommodation.name} className="w-full h-full object-cover" />
+          <div className="relative">
+            <AccommodationGallery id={accommodation.id} name={accommodation.name} fallback={accommodation.image} />
             <button onClick={onClose} className="absolute top-3 right-3 w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: "rgba(0,0,0,0.5)" }}>
               <X size={14} style={{ color: "#fff" }} />
             </button>
@@ -116,7 +127,7 @@ function AccommodationModal({ mode, accommodation, onSave, onClose }: {
           </div>
           <div>
             <label className="block mb-1.5" style={{ fontSize: "0.78rem", color: "#7a7060", fontWeight: 500 }}>Diária (R$)</label>
-            <input type="number" value={form.price} disabled={accommodation?.id === "KAN01"} onChange={e => setForm(f => ({ ...f, price: +e.target.value }))} className="w-full px-3 py-2.5 rounded-xl outline-none" style={{ background: "#f0ead8", border: "1px solid rgba(44,35,18,0.12)", fontSize: "0.875rem" }} />
+            <input type="number" min="0" value={form.price} onChange={e => setForm(f => ({ ...f, price: +e.target.value }))} className="w-full px-3 py-2.5 rounded-xl outline-none" style={{ background: "#f0ead8", border: "1px solid rgba(44,35,18,0.12)", fontSize: "0.875rem" }} />
           </div>
           <div style={{ gridColumn: "1/-1" }}>
             <label className="block mb-1.5" style={{ fontSize: "0.78rem", color: "#7a7060", fontWeight: 500 }}>URL da Foto</label>
@@ -256,8 +267,8 @@ export function AccommodationsPage({ store }: { store: Store }) {
           return (
             <div key={acc.id} className="rounded-2xl overflow-hidden" style={{ background: "#fdfaf5", border: "1px solid rgba(44,35,18,0.09)" }}>
               <div className="relative h-44 overflow-hidden">
-                {getSuiteImage(acc.id, acc.image) ? (
-                  <img src={getSuiteImage(acc.id, acc.image)} alt={acc.name} className="w-full h-full object-cover" />
+                {getAccommodationGallery(acc.id)[0] || getSuiteImage(acc.id, acc.image) ? (
+                  <img src={getAccommodationGallery(acc.id)[0] || getSuiteImage(acc.id, acc.image)} alt={acc.name} className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center" style={{ background: "#ede8df" }}>
                     <BedDouble size={40} style={{ color: "#7a7060" }} />
@@ -317,6 +328,16 @@ export function AccommodationsPage({ store }: { store: Store }) {
           </div>
         )}
       </div>
+
+      <section className="rounded-2xl p-4 md:p-5" style={{ background: "#fdfaf5", border: "1px solid rgba(44,35,18,0.08)" }}>
+        <div className="mb-4">
+          <h2 style={{ fontFamily: "'Playfair Display', serif", color: "#1a2e14", fontWeight: 600 }}>Área externa</h2>
+          <p style={{ fontSize: "0.8rem", color: "#7a7060" }}>Fotos dos espaços externos da hospedagem</p>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+          {EXTERIOR_IMAGES.map((image, index) => <a key={image} href={image} target="_blank" rel="noreferrer" className="block h-32 overflow-hidden rounded-xl"><img src={image} alt={`Área externa da hospedagem, foto ${index + 1}`} className="w-full h-full object-cover transition-transform hover:scale-105" loading="lazy" /></a>)}
+        </div>
+      </section>
     </div>
   );
 }
